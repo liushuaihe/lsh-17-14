@@ -131,13 +131,15 @@ export default function CheckInButton({ onCheckIn }: CheckInButtonProps) {
               <span className="text-zinc-500">连签档位</span>
               <span className={tomorrowPreview.inQiDeviationTomorrow ? 'text-red-400' : 'text-zinc-300'}>
                 {tomorrowPreview.inQiDeviationTomorrow
-                  ? '走火入魔 · 第1天'
+                  ? tomorrowPreview.qiDeviationDaysLeftAfterTomorrow > 0
+                    ? `×0.5 · 走火入魔还剩${tomorrowPreview.qiDeviationDaysLeftAfterTomorrow}天`
+                    : '×0.5 · 明日解除'
                   : `×${tomorrowPreview.nextMultiplier.toFixed(1)} · 第${tomorrowPreview.nextStreakDays}天`}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-500">距更高乘数</span>
-              <span className="text-zinc-300">
+              <span className={tomorrowPreview.inQiDeviationTomorrow ? 'text-red-400/80' : 'text-zinc-300'}>
                 {tomorrowPreview.daysToNextTier > 0
                   ? `${tomorrowPreview.daysToNextTier}天 → ×${tomorrowPreview.nextTierMultiplier.toFixed(1)}`
                   : '已达最高档位'}

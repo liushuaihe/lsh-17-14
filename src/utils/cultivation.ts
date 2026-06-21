@@ -432,6 +432,7 @@ export interface TomorrowPreview {
   nextTierMultiplier: number
   daysToNextTier: number
   inQiDeviationTomorrow: boolean
+  qiDeviationDaysLeftAfterTomorrow: number
 }
 
 export function getTomorrowPreview(
@@ -442,14 +443,16 @@ export function getTomorrowPreview(
   const nextDate = addDays(today, 1)
 
   if (state.inQiDeviation) {
-    const currentMultiplier = QI_DEVIATION_EXP_RATE
-    let nextTierMultiplier = 1.0
-    let daysToNextTier = state.qiDeviationDaysLeft
+    const expectedExp = Math.floor(BASE_EXP * QI_DEVIATION_EXP_RATE)
+    const daysLeftAfterTomorrow = Math.max(0, state.qiDeviationDaysLeft - 1)
+
+    let nextTierMultiplier = QI_DEVIATION_EXP_RATE
+    let daysToNextTier = 0
 
     for (const tier of STREAK_TIERS) {
-      if (tier.multiplier > currentMultiplier) {
+      if (tier.multiplier > QI_DEVIATION_EXP_RATE && tier.min >= 2) {
         nextTierMultiplier = tier.multiplier
-        daysToNextTier = state.qiDeviationDaysLeft + tier.min - 1
+        daysToNextTier = state.qiDeviationDaysLeft + tier.min - 2
         break
       }
     }
@@ -458,10 +461,11 @@ export function getTomorrowPreview(
       nextDate,
       nextStreakDays: 1,
       nextMultiplier: QI_DEVIATION_EXP_RATE,
-      expectedBaseExp: Math.floor(BASE_EXP * QI_DEVIATION_EXP_RATE),
+      expectedBaseExp: expectedExp,
       nextTierMultiplier,
       daysToNextTier,
       inQiDeviationTomorrow: true,
+      qiDeviationDaysLeftAfterTomorrow: daysLeftAfterTomorrow,
     }
   }
 
@@ -488,5 +492,6 @@ export function getTomorrowPreview(
     nextTierMultiplier,
     daysToNextTier,
     inQiDeviationTomorrow: false,
+    qiDeviationDaysLeftAfterTomorrow: 0,
   }
 }

@@ -124,7 +124,9 @@ export const useStore = create<AppState & AppActions>()(
             inQiDeviation: result.qiDeviationEnded ? false : state.cultivator.inQiDeviation,
             qiDeviationDaysLeft: result.qiDeviationEnded
               ? 0
-              : state.cultivator.qiDeviationDaysLeft,
+              : state.cultivator.inQiDeviation
+                ? state.cultivator.qiDeviationDaysLeft - 1
+                : state.cultivator.qiDeviationDaysLeft,
             lastCheckInDate: today,
           },
           checkInRecords: {
